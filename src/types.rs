@@ -52,7 +52,7 @@ impl Signature {
         new_op.insert("fun".into(), 2);
 
         let mut new_consts : HashMap<String, Type> = HashMap::new();
-        new_consts.insert("equal".into(),Type::function(Type::var("Alpha"), Type::function(Type::var(("Alpha")), Type::bool())));
+        new_consts.insert("=".into(),Type::function(Type::var("Alpha"), Type::function(Type::var(("Alpha")), Type::bool())));
 
 
         Signature {

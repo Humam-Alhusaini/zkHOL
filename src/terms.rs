@@ -193,4 +193,32 @@ impl Term {
             _ => false,
         }
     }
+
+    pub fn mk_eq(lhs: Term, rhs: Term, sig: &Signature) -> Result<Term, String> {
+        let ty = lhs.type_of(sig)?;
+
+        if ty != rhs.type_of(sig)? {
+            return Err("Equality type mismatch".into());
+        }
+
+        let eq_type = Type::function(ty.clone(), Type::function(ty, Type::bool()));
+
+        let eq = Term::constant("=", eq_type);
+        let result = Term::app(Term::app(eq, lhs), rhs);
+
+        result.type_of(sig)?;
+        Ok(result)
+    }
+
+    pub fn as_eq(&self) -> Option<(&Term, &Term)> {
+        let (f, rhs) = self.as_app()?;
+        let (eq, lhs) = f.as_app()?;
+        let (name, _) = eq.as_const()?;
+
+        if name == "=" { Some((lhs, rhs)) } else { None }
+    }
+
+    pub fn is_bool(&self, sig: &Signature) -> bool {
+        self.type_of(sig).is_ok_and(|ty| ty.is_bool())
+    }
 }
