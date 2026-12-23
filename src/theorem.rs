@@ -1,6 +1,6 @@
 use crate::terms::{Term, Variable};
 use crate::types::Signature;
-use std::collections::HashMap;
+use std::collections::{HashMap, vec_deque};
 
 #[derive(Debug, Clone)]
 pub struct Theorem {
@@ -131,7 +131,16 @@ pub fn deduct_antisym(
     second: &Theorem,
     sig: &Signature,
 ) -> Result<Theorem, String> {
-    todo!()
+    let f1 = first.conclusion.clone();
+    let f2 = second.conclusion.clone();
+
+    Ok(Theorem {
+        hypotheses: union(
+            &remove(&first.hypotheses, &f2),
+            &remove(&second.hypotheses, &f1),
+        ),
+        conclusion: Term::mk_eq(f1, f2, sig)?,
+    })
 }
 
 //          Γ ⊢ a = b
